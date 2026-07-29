@@ -33,7 +33,7 @@ const departInput = document.getElementById("departInput");
 const returnInput = document.getElementById("returnInput");
 const resultsContainer = document.getElementById("flightResults");
 const searchForm = document.querySelector("form");
-const API_BASE = "http://localhost:5000";
+const API_BASE = ""; // same-origin — served by the TripBoss backend
 
 // Reliable airline logos (200x200 PNGs)
 function getAirlineLogo(code) {

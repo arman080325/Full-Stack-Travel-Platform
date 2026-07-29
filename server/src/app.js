@@ -9,6 +9,9 @@ import { fileURLToPath } from "url";
 
 import { env } from "./config/env.js";
 import authRoutes from "./routes/authRoutes.js";
+import tripRoutes from "./routes/tripRoutes.js";
+import contactRoutes from "./routes/contactRoutes.js";
+import travelRoutes from "./routes/travelRoutes.js";
 import { notFound } from "./middleware/notFound.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 
@@ -58,6 +61,9 @@ export function createApp() {
 
   // API routes
   app.use("/api/auth", authRoutes);
+  app.use("/api/trips", tripRoutes);
+  app.use("/api/contact", contactRoutes);
+  app.use("/api", travelRoutes);
 
   // Serve the static frontend
   app.use(express.static(PUBLIC_DIR, { extensions: ["html"] }));

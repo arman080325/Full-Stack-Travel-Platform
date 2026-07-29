@@ -43,8 +43,8 @@ const cityToIATA = {
    3. Amadeus API Credentials (same as hotel.js)
 ------------------------------------------ */
 
-const CLIENT_ID = "7iyRdTgn8bDVKRkYaQYkTLdt0aAQz9mr";
-const CLIENT_SECRET = "lBtktFCiuaGve0OD";
+const CLIENT_ID = ""; // moved server-side — no keys in the browser
+const CLIENT_SECRET = ""; // moved server-side — no keys in the browser
 
 let AMADEUS_TOKEN = null;
 

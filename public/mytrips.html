@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Trips — TripBoss</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root { --green: #12b981; --bg: #14181c; --card: #1c2329; --border: #2a343c; --text: #e8eef0; --dim: #93a3ac; }
+    body { font-family: "Poppins", system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; padding: 18px 6vw; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: rgba(20,24,28,.9); backdrop-filter: blur(10px); z-index: 10; }
+    .brand { font-size: 24px; font-weight: 800; letter-spacing: -.02em; }
+    .brand span { color: var(--green); }
+    .topbar a { color: var(--dim); text-decoration: none; font-size: 14px; font-weight: 500; transition: color .15s; }
+    .topbar a:hover { color: var(--green); }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 40px 6vw 80px; }
+    h1 { font-size: 32px; font-weight: 800; margin-bottom: 6px; }
+    .sub { color: var(--dim); margin-bottom: 32px; }
+    .add-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin-bottom: 32px; }
+    .add-card h2 { font-size: 18px; margin-bottom: 16px; }
+    .add-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .add-card input, .add-card textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; color: var(--text); font-family: inherit; font-size: 14px; }
+    .add-card textarea { resize: none; min-height: 46px; }
+    .add-card input:focus, .add-card textarea:focus { outline: none; border-color: var(--green); }
+    .btn { background: var(--green); color: #04241a; border: none; border-radius: 10px; padding: 12px 22px; font-family: inherit; font-weight: 700; font-size: 14px; cursor: pointer; transition: filter .15s; }
+    .btn:hover { filter: brightness(1.08); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+    .trip { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; display: flex; justify-content: space-between; gap: 12px; transition: transform .15s, border-color .15s; }
+    .trip:hover { transform: translateY(-3px); border-color: var(--green); }
+    .trip h3 { font-size: 19px; margin-bottom: 4px; }
+    .trip .country { color: var(--green); font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+    .trip .notes { color: var(--dim); font-size: 13px; line-height: 1.5; }
+    .trip .del { background: transparent; border: 1px solid var(--border); color: var(--dim); width: 32px; height: 32px; border-radius: 8px; cursor: pointer; flex-shrink: 0; transition: all .15s; }
+    .trip .del:hover { border-color: #e0555a; color: #e0555a; }
+    .empty { text-align: center; padding: 60px 20px; color: var(--dim); border: 1.5px dashed var(--border); border-radius: 16px; }
+    .empty strong { color: var(--text); display: block; font-size: 18px; margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Trip<span>Boss</span></div>
+    <a href="/">← Back to site</a>
+  </header>
+
+  <main class="wrap">
+    <h1>My Trips</h1>
+    <p class="sub" id="sub">Your saved destinations, all in one place.</p>
+
+    <div class="add-card">
+      <h2>Save a destination</h2>
+      <form id="add-trip">
+        <div class="add-grid">
+          <input name="destination" placeholder="Destination (e.g. Kyoto)" maxlength="120" required />
+          <input name="country" placeholder="Country (optional)" maxlength="120" />
+        </div>
+        <textarea name="notes" placeholder="Notes (optional) — what do you want to do there?" maxlength="1000"></textarea>
+        <div style="margin-top:12px"><button class="btn" type="submit">＋ Save trip</button></div>
+      </form>
+    </div>
+
+    <div class="grid" id="trips"></div>
+  </main>
+
+  <script src="/js/auth-ui.js"></script>
+  <script src="/js/mytrips.js"></script>
+</body>
+</html>

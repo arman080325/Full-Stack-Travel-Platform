@@ -1,107 +1,107 @@
 # TripBoss — Full-Stack Travel Platform
 
-A travel platform — flight & hotel search, trip planning tools, and saved trips — rebuilt from a static multi-page site into a full-stack **Node · Express · MongoDB** application with real authentication.
+A production-grade travel platform: flight & hotel search, destination tools, and per-user saved trips — rebuilt from a static multi-page site into a full-stack **Node · Express · MongoDB** application with real authentication.
 
-> **Stack:** Node.js, Express, MongoDB (Mongoose), JWT auth, vanilla JS frontend
-> **Status:** Backend foundation + auth complete (increment 1 of 5)
+> **Stack:** Node.js, Express, MongoDB (Mongoose), JWT auth (httpOnly cookie), vanilla-JS frontend
+> **Live:** _add your Render URL here_
 
 ---
 
 ## Why this rebuild
 
-The original TripBoss was a static site that called third-party travel APIs directly from the browser — including **hardcoded Amadeus API keys shipped to every visitor**. This rebuild puts a real backend in front of it: server-side API proxying, user accounts, saved trips, and hardened security.
+The original TripBoss was a static site that called the Amadeus travel API **directly from the browser with hardcoded API keys** shipped to every visitor. This version puts a real backend in front of everything.
 
 | Original | This Rebuild |
 |---|---|
-| Static site, no backend for hotels | Node/Express API with MongoDB |
-| Amadeus keys hardcoded in browser JS | Keys server-side only, never shipped to the client |
-| Login/signup were UI mockups | Real JWT auth (httpOnly cookie) + bcrypt |
-| No persistence beyond `localStorage` | Per-user saved trips, favorites, bookings *(incoming)* |
-| No validation, rate limiting, or security headers | express-validator, rate limiting, Helmet CSP |
+| Static site; Amadeus keys hardcoded in browser JS | All Amadeus calls server-side; **no keys ever reach the client** |
+| Login / signup were UI mockups | Real JWT auth (httpOnly cookie) + bcrypt password hashing |
+| No persistence beyond `localStorage` | Per-user **saved trips** in MongoDB |
+| No contact handling | Contact form persists to the database |
+| No validation / rate limiting / security headers | express-validator, rate limiting, Helmet CSP |
+| YouTube-embed hero (autoplay, CSP issues) | Clean static hero image |
 
----
+## Features
+
+- 🔐 **Authentication** — register / login / logout / session, bcrypt + JWT-in-httpOnly-cookie
+- 🧳 **My Trips** — logged-in users save, view, and delete destinations (owner-scoped in MongoDB)
+- ✈️ **Flight search** & 🏨 **hotel search** — proxied server-side through Amadeus (keys stay on the server)
+- 📬 **Contact form** — validated and stored in the database
+- 🛡️ Helmet CSP, CORS with credentials, global + per-route rate limiting, centralized error handling
+- 🧪 Integration tests (Jest + Supertest, in-memory MongoDB)
 
 ## Architecture
 
 ```
-Browser (vanilla JS frontend, served by Express)
-        │
-        ▼
-Express API  ──►  MongoDB (Mongoose)
-        │
-        └──►  Amadeus API (server-side proxy, from increment 2)
+Browser (vanilla JS, served by Express)
+      │
+      ▼
+Express API ──► MongoDB (users, trips, messages)
+      │
+      └──► Amadeus API (server-side proxy — flights & hotels)
 ```
 
-Layered backend: `routes → middleware (validate/auth/rate-limit) → controllers → models`.
+Layered backend: `routes → middleware (validate / auth / rate-limit) → controllers → models`.
 
 ## Project structure
 
 ```
-tripboss/
-├── server/                 # Node/Express backend
+├── server/                     # Node/Express backend
 │   ├── src/
-│   │   ├── config/         # env, db connection
-│   │   ├── models/         # Mongoose schemas (User, …)
-│   │   ├── middleware/      # auth, validate, error handler, 404
-│   │   ├── controllers/     # request handlers
-│   │   ├── routes/          # route definitions
-│   │   ├── utils/           # JWT + cookie helpers, ApiError
-│   │   ├── app.js           # Express app assembly
-│   │   └── server.js        # entrypoint
-│   ├── tests/               # Jest + Supertest (in-memory Mongo)
-│   └── package.json
-├── public/                  # the frontend (served statically by Express)
-├── Dockerfile
-└── render.yaml
+│   │   ├── config/  models/  middleware/  controllers/  routes/  services/  utils/
+│   │   ├── app.js   server.js
+│   └── tests/                  # auth + feature integration tests
+└── public/                     # frontend (served statically by Express)
+    ├── index.html  mytrips.html
+    ├── js/auth-ui.js  js/mytrips.js  js/script.js
+    ├── flight/  hotel/  tools/  HTML/  css/  images/
 ```
-
----
 
 ## Getting started
 
-**Prerequisites:** Node 20+ and a MongoDB connection (local, or a free MongoDB Atlas cluster).
+**Prerequisites:** Node 20+ and a MongoDB connection (local or MongoDB Atlas).
 
 ```bash
 cd server
-cp .env.example .env          # then edit MONGO_URI and JWT_SECRET
+cp .env.example .env         # set MONGO_URI, JWT_SECRET, and Amadeus keys
 npm install
-npm run dev                   # starts on http://localhost:5000
+npm run dev                  # http://localhost:5000
 ```
 
-Open **http://localhost:5000/** — the backend serves the full TripBoss frontend, and the API lives under `/api`.
+Open **http://localhost:5000/** — the backend serves the frontend and the API under `/api`.
 
-| URL | Purpose |
-|---|---|
-| `/` | TripBoss frontend |
-| `/api/health` | Health check |
-| `/api/auth/register` · `/login` · `/logout` · `/me` | Authentication |
-
-## Testing
-
-```bash
-cd server
-npm test
-```
-
-Jest + Supertest run the auth suite against an in-memory MongoDB (`mongodb-memory-server` downloads a Mongo binary automatically on first run). Covers registration, duplicate-email rejection, validation errors, login success/failure, and the authenticated `/me` route.
-
-## Configuration
+## Configuration (`server/.env`)
 
 | Variable | Description |
 |---|---|
 | `MONGO_URI` | MongoDB connection string |
 | `JWT_SECRET` | Long random string for signing tokens |
-| `CLIENT_ORIGIN` | Allowed CORS origin(s), comma-separated |
-| `AMADEUS_API_KEY` / `AMADEUS_API_SECRET` | Amadeus credentials (server-side) |
+| `CLIENT_ORIGIN` | Allowed CORS origin(s) |
+| `AMADEUS_API_KEY` / `AMADEUS_API_SECRET` | Amadeus credentials (free test keys at developers.amadeus.com) |
 
-## Roadmap
+## API
 
-- [x] Backend foundation, auth (register/login/logout/me), security middleware, tests
-- [ ] Flights & hotels unified behind the backend (server-side Amadeus + caching)
-- [ ] Saved trips, favorites, bookings, contact messages
-- [ ] Frontend wiring (real auth UI, hotels via backend, saved-trip UX)
-- [ ] UI/UX modernization pass
-- [ ] Deploy (Render + MongoDB Atlas)
+| Method | Endpoint | Auth | Purpose |
+|---|---|---|---|
+| POST | `/api/auth/register` · `/login` | — | Create account / sign in |
+| POST | `/api/auth/logout` | — | End session |
+| GET | `/api/auth/me` | ✓ | Current user |
+| GET/POST/DELETE | `/api/trips` · `/api/trips/:id` | ✓ | Saved trips (owner-scoped) |
+| POST | `/api/contact` | — | Store a contact message |
+| POST | `/api/searchFlights` | — | Flight search (Amadeus proxy) |
+| GET | `/api/autocomplete` | — | Airport/city autocomplete |
+| GET | `/api/searchHotels` | — | Hotel search (Amadeus proxy) |
+
+## Testing
+
+```bash
+cd server && npm test
+```
+
+Jest + Supertest against an in-memory MongoDB: auth (register/login/duplicate/validation/`/me`), the full saved-trips CRUD lifecycle, owner-isolation (one user can't delete another's trip), and contact storage.
+
+## Deployment
+
+Single Docker container on **Render**, backed by **MongoDB Atlas**. Set the env vars above, health check `/api/health`, deploy.
 
 ## Author
 

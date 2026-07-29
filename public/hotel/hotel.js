@@ -174,36 +174,7 @@ let selectedRoomId = "standard";
 let currentIATACode = null;
 
 // ====== AMADEUS TOKEN ======
-let AMADEUS_TOKEN = null;
-async function getToken() {
-  try {
-    const resp = await fetch(
-      "https://test.api.amadeus.com/v1/security/oauth2/token",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body:
-          "grant_type=client_credentials" +
-          "&client_id=7iyRdTgn8bDVKRkYaQYkTLdt0aAQz9mr" +
-          "&client_secret=lBtktFCiuaGve0OD"
-      }
-    );
-
-    const data = await resp.json();
-    console.log("TOKEN:", data);
-
-    if (!data.access_token) {
-      alert("Token error: " + JSON.stringify(data));
-      return null;
-    }
-
-    AMADEUS_TOKEN = data.access_token;
-    return data.access_token;
-  } catch (err) {
-    console.error("TOKEN FETCH FAILED", err);
-    return null;
-  }
-}
+// Amadeus auth + hotel search now happen server-side (no keys in the browser).
 
 // ====== FETCH REAL PRICES FROM AMADEUS ======
 async function searchHotels() {
@@ -227,27 +198,11 @@ async function searchHotels() {
   }
   currentIATACode = cityToIATA[found];
 
-if (!AMADEUS_TOKEN) AMADEUS_TOKEN = await getToken();
-if (!AMADEUS_TOKEN) {
-   console.error("Token missing, cannot fetch hotels.");
-   return;
-}
-
-  // Add these parameters for better results
-const url =
-  "https://test.api.amadeus.com/v3/shopping/hotel-offers?" +
-  `cityCode=${currentIATACode}` +
-  `&checkInDate=${checkin}` +
-  `&checkOutDate=${checkout}` +
-  `&adults=${guests}` +
-  `&roomQuantity=1` +
-  `&currency=AED`;
-
-
   try {
-    const res = await fetch(url, {
-      headers: { Authorization: `Bearer ${AMADEUS_TOKEN}` },
-    });
+    const res = await fetch(
+      `/api/searchHotels?cityCode=${currentIATACode}` +
+      `&checkInDate=${checkin}&checkOutDate=${checkout}&adults=${guests}&currency=USD`
+    );
     const json = await res.json();
 
     if (!json.data || json.data.length === 0) {
